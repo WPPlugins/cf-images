@@ -1,29 +1,24 @@
-=== Offload, Store, Resize & Optimize Images with CloudFlare  ===
-Plugin Name: Offload, Store, Resize & Optimize Images with CloudFlare
+=== Offload, Store, Resize & Optimize with Cloudflare Images ===
+Plugin Name: Offload, Store, Resize & Optimize with Cloudflare Images
 Contributors: vanyukov
-Tags: cdn, images, offload, cloudflare
+Tags: cdn, cloudflare images, offload images, cloudflare, optimize
 Donate link: https://www.paypal.com/donate/?business=JRR6QPRGTZ46N&no_recurring=0&item_name=Help+support+the+development+of+the+Cloudflare+Images+plugin+for+WordPress&currency_code=AUD
 Requires at least: 5.6
 Requires PHP: 7.0
 Tested up to: 6.0
-Stable tag: 1.0.3
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Offload you media library images to the Cloudflare® Images service. Store, resize, optimize and deliver images in a fast and secure manner.
+Offload you media library images to the Cloudflare Images service. Store, resize, optimize and deliver images in a fast and secure manner.
 
 == Description ==
 
-Tired of using expensive CDN plugins that charge ridiculous amounts for something that should be free? Offload your media
-library to Cloudflare Images and let it handle everything for you - store, resize, optimize and deliver images in the
-best possible format to your users.
+Tired of using expensive CDN plugins that charge ridiculous amounts for something that should be free? Offload your media library to Cloudflare Images and let it handle everything for you - store, resize, optimize and deliver images in the best possible format to your users.
 
-Note from the developer: The plugin is a work in progress, which I created for my personal use, because I got tired with
-image optimization plugins ignoring real user needs or overcharging for services. If something is not working as expected,
-or you want a feature added to the plugin, please create a support request, and I will do my best to make it happen.
+Note from the developer: The plugin is a work in progress, which I created for my personal use, because I got tired with image optimization plugins ignoring real user needs or overcharging for services. If something is not working as expected, or you want a feature added to the plugin, please create a support request, and I will do my best to make it happen.
 
-Cloudflare, the Cloudflare logo, and Cloudflare Workers are trademarks and/or registered trademarks of Cloudflare, Inc.
-in the United States and other jurisdictions.
+Cloudflare, the Cloudflare logo, and Cloudflare Workers are trademarks and/or registered trademarks of Cloudflare, Inc. in the United States and other jurisdictions.
 
 == Installation ==
 
@@ -36,8 +31,7 @@ in the United States and other jurisdictions.
 
 = How does this work? =
 
-The plugin will use the Cloudflare Images service to host all supported images and serve them with the best possible
-settings to the user.
+The plugin will use the Cloudflare Images service to host all supported images and serve them with the best possible settings to the user.
 
 = Is this free? =
 
@@ -73,31 +67,56 @@ If something is not working for you, please let me know by creating a support ti
 
 == Changelog ==
 
-= 1.0.3 =
+= 1.1.0 - 09.09.2022 =
 
-* Fix: Fatal error in rare cases
+Added:
+* Global API stats
+* Option to disable auto offload
+* New and improved UI
+* New plugin icon
+
+Fixed:
+* Remove autocomplete for setup form fields
+* Incorrect stats calculations
+* Reset image stats, when no offloaded images found in media library
+* Offloading images on servers with outdated SSL libraries
+
+= 1.0.3 - 05.09.2022 =
+
+Fixed:
+* Fatal error in rare cases
 
 = 1.0.2 =
 
-* New: Support for scaled images
-* New: Detect API key changes or other auth issues
-* Enhance: Code quality
-* Fix: Do not replace images on the editor
+Added:
+* Support for scaled images
+* Detect API key changes or other auth issues
+
+Changed:
+* Improve code quality
+
+Fixed:
+* Do not replace images on the editor
 
 = 1.0.1 =
 
-* New: Add image statistics
-* Enhance: Better handling of unsupported media types
-* Enhance: Improve UI and UX
-* Fix: Failed bulk offload if an image path is not defined in metadata
-* Fix: PHP fatal error with Spectra plugin
-* Fix: Incorrect status during bulk offload
+Added:
+* Image statistics
+
+Changed:
+* Better handling of unsupported media types
+* Improve UI and UX
+
+Fixed:
+* Failed bulk offload if an image path is not defined in metadata
+* PHP fatal error with Spectra plugin
+* Incorrect status during bulk offload
 
 = 1.0.0 =
 First release
-* New: Offload images to Cloudflare Images
-* New: Option to disable WordPress image sizes
-* New: Support for custom domains
+* Offload images to Cloudflare Images
+* Option to disable WordPress image sizes
+* Support for custom domains
 
 == Upgrade Notice ==
 

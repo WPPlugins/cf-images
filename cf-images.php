@@ -1,20 +1,20 @@
 <?php
 /**
- * Offload, Store, Resize & Optimize Images with CloudFlare
+ * Offload, Store, Resize & Optimize with Cloudflare Images
  *
  * This file is read by WordPress to generate the plugin information in the plugin
  * Admin area. This file also App all the dependencies used by the plugin, registers
  * the activation and deactivation functions, and defines a function that starts the plugin.
  *
- * @link              https://vcore.ru
+ * @link              https://vcore.au
  * @since             1.0.0
  * @package           CF_Images
  *
  * @wordpress-plugin
- * Plugin Name:       Offload Images to Cloudflare
- * Plugin URI:        https://vcore.ru
+ * Plugin Name:       Offload Media to Cloudflare Images
+ * Plugin URI:        https://vcore.au
  * Description:       Offload media library images to the `Cloudflare Images` service.
- * Version:           1.0.3
+ * Version:           1.1.0
  * Author:            Anton Vanyukov
  * Author URI:        https://vanyukov.su
  * License:           GPL-2.0+
@@ -30,7 +30,7 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
-define( 'CF_IMAGES_VERSION', '1.0.3' );
+define( 'CF_IMAGES_VERSION', '1.1.0' );
 define( 'CF_IMAGES_DIR_URL', plugin_dir_url( __FILE__ ) );
 
 require_once 'App/Activator.php';
