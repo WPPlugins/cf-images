@@ -2,7 +2,7 @@
 /**
  * The file that defines helper traits that are used across all classes
  *
- * @link https://vcore.ru
+ * @link https://vcore.au
  *
  * @package CF_Images
  * @subpackage CF_Images/App/Traits
@@ -65,7 +65,7 @@ trait Helpers {
 		$config_written = get_option( 'cf-images-config-written', false );
 		$defines_found  = defined( 'CF_IMAGES_ACCOUNT_ID' ) && defined( 'CF_IMAGES_KEY_TOKEN' );
 
-		return $config_written && ( $saved || $defines_found );
+		return ( $config_written && $saved ) || $defines_found;
 
 	}
 

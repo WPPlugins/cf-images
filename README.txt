@@ -6,7 +6,7 @@ Donate link: https://www.paypal.com/donate/?business=JRR6QPRGTZ46N&no_recurring=
 Requires at least: 5.6
 Requires PHP: 7.0
 Tested up to: 6.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,15 @@ If something is not working for you, please let me know by creating a support ti
 2. Various options
 
 == Changelog ==
+
+= 1.1.1 - 24.10.2022 =
+
+Changed:
+* Improved button styling
+* Allow skipping the setup wizard with CF_IMAGES_ACCOUNT_ID and CF_IMAGES_KEY_TOKEN defines
+
+Fixed:
+* Argument #1 ($metadata) must be of type array, bool given error
 
 = 1.1.0 - 09.09.2022 =
 
