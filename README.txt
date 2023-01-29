@@ -6,9 +6,9 @@ Donate link: https://www.paypal.com/donate/?business=JRR6QPRGTZ46N&no_recurring=
 Requires at least: 5.6
 Requires PHP: 7.0
 Tested up to: 6.1
-Stable tag: %%VERSION%%
+Stable tag: 1.1.4
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Offload you media library images to the Cloudflare Images service. Store, resize, optimize and deliver images in a fast and secure manner.
 
@@ -67,7 +67,12 @@ If something is not working for you, please let me know by creating a support ti
 
 == Changelog ==
 
-= 1.1.3 =
+= 1.1.4 - 29.01.2023 =
+
+Fixed:
+* Links in readme.txt file
+
+= 1.1.3 - 29.01.2023 =
 
 Added:
 * Compatibility with "Spectra – WordPress Gutenberg Blocks" plugin
