@@ -6,7 +6,7 @@ Donate link: https://www.paypal.com/donate/?business=JRR6QPRGTZ46N&no_recurring=
 Requires at least: 5.6
 Requires PHP: 7.0
 Tested up to: 6.1
-Stable tag: 1.1.4
+Stable tag: 1.1.5-beta.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,18 @@ If something is not working for you, please let me know by creating a support ti
 2. Various options
 
 == Changelog ==
+
+= 1.1.5 =
+
+Added:
+* Integration with Multisite Global Media plugin
+
+Changed:
+* Store the Cloudflare image hash in network options on multisite installs
+* Code refactor to be fully compatible with WordPress coding standards
+
+Fixed:
+* Removed debug code
 
 = 1.1.4 - 29.01.2023 =
 
