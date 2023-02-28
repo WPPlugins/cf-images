@@ -192,7 +192,12 @@ class Core {
 
 		// Image actions.
 		if ( get_option( 'cf-images-auto-offload', false ) ) {
-			add_filter( 'wp_async_wp_generate_attachment_metadata', array( $this, 'upload_image' ), 10, 2 );
+			// If async uploads are disabled, use the default hook.
+			if ( get_option( 'cf-images-disable-async', false ) ) {
+				add_filter( 'wp_generate_attachment_metadata', array( $this, 'upload_image' ), 10, 2 );
+			} else {
+				add_filter( 'wp_async_wp_generate_attachment_metadata', array( $this, 'upload_image' ), 10, 2 );
+			}
 		}
 		add_action( 'delete_attachment', array( $this, 'delete_image' ) );
 
@@ -225,9 +230,11 @@ class Core {
 		require_once __DIR__ . '/api/class-image.php';
 		require_once __DIR__ . '/api/class-variant.php';
 
-		require_once __DIR__ . '/async/class-task.php';
-		require_once __DIR__ . '/async/class-upload.php';
-		$this->upload = new Async\Upload();
+		if ( ! get_option( 'cf-images-disable-async', false ) ) {
+			require_once __DIR__ . '/async/class-task.php';
+			require_once __DIR__ . '/async/class-upload.php';
+			$this->upload = new Async\Upload();
+		}
 
 	}
 
@@ -245,6 +252,9 @@ class Core {
 
 		require_once __DIR__ . '/integrations/class-multisite-global-media.php';
 		$multisite_global_media = new Integrations\Multisite_Global_Media();
+
+		require_once __DIR__ . '/integrations/class-rank-math.php';
+		$rank_math = new Integrations\Rank_Math();
 
 	}
 
@@ -741,15 +751,15 @@ class Core {
 	 *     @type int    $2  Image height in pixels.
 	 *     @type bool   $3  Whether the image is a resized image.
 	 * }
-	 * @param int          $attachment_id  Image attachment ID.
+	 * @param int|string   $attachment_id  Image attachment ID.
 	 * @param string|int[] $size           Requested image size. Can be any registered image size name, or
 	 *                                     an array of width and height values in pixels (in that order).
 	 *
 	 * @return array|false
 	 */
-	public function get_attachment_image_src( $image, int $attachment_id, $size ) {
+	public function get_attachment_image_src( $image, $attachment_id, $size ) {
 
-		if ( ! $this->can_run() ) {
+		if ( ! $this->can_run() || ! $image ) {
 			return $image;
 		}
 
@@ -763,7 +773,7 @@ class Core {
 		 * @param mixed $cloudflare_image_id  Image meta
 		 * @param int   $attachment_id        Attachment ID.
 		 */
-		$cloudflare_image_id = apply_filters( 'cf_images_attachment_meta', $cloudflare_image_id, $attachment_id );
+		$cloudflare_image_id = apply_filters( 'cf_images_attachment_meta', $cloudflare_image_id, (int) $attachment_id );
 
 		if ( empty( $cloudflare_image_id ) ) {
 			return $image;
