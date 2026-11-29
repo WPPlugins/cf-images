@@ -259,11 +259,11 @@ class Image {
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param string $element Image element.
-	 * @param string $name    Img attribute name (srcset, size, etc).
-	 * @param string $value   Attribute value.
+	 * @param string      $element Image element.
+	 * @param string      $name    Img attribute name (srcset, size, etc).
+	 * @param string|null $value   Attribute value.
 	 */
-	private function add_attribute( string &$element, string $name, string $value = null ) {
+	private function add_attribute( string &$element, string $name, ?string $value = null ) {
 		$closing = false === strpos( $element, '/>' ) ? '>' : ' />';
 		$quotes  = false === strpos( $element, '"' ) ? '\'' : '"';
 
@@ -326,12 +326,12 @@ class Image {
 			return false;
 		}
 
-		if ( preg_match( '/-(\d+)x(\d+)\.(jpg|jpeg|png|gif)$/i', $image_url, $size ) ) {
-			$original = preg_replace( '/-\d+x\d+(?=\.(jpg|jpeg|png|gif)$)/i', '', $image_url );
+		if ( preg_match( '/-(\d+)x(\d+)\.(jpg|jpeg|png|gif|webp|avif)$/i', $image_url, $size ) ) {
+			$original = preg_replace( '/-\d+x\d+(?=\.(jpg|jpeg|png|gif|webp|avif)$)/i', '', $image_url );
 		} elseif ( false !== strpos( $image_url, '-scaled.' ) ) {
 			$original = str_replace( '-scaled.', '.', $image_url );
 
-			$scaled_size = apply_filters( 'big_image_size_threshold', 2560 );
+			$scaled_size = apply_filters( 'big_image_size_threshold', 2560, array( 0, 0 ), '', 0 );
 			$scaled_size = false === $scaled_size ? 2560 : $scaled_size;
 
 			$size[1] = $scaled_size;
@@ -340,7 +340,7 @@ class Image {
 		}
 
 		$width = $this->calculate_size( 'width', $size );
-		$crop  = $this->get_crop_string( $width, $size );
+		$crop  = $this->get_crop_string( $width, $size, $is_src );
 
 		/**
 		 * Keep a reference to the original width, to be used when building srcset values in the auto resize module.
@@ -364,13 +364,28 @@ class Image {
 		}
 
 		if ( 0 === $this->id ) {
-			return false;
+			/**
+			 * Resolve a Cloudflare image ID for images that have no WP attachment post.
+			 *
+			 * @since 1.10.0
+			 *
+			 * @param string $cf_image_id Cloudflare image ID (empty string by default).
+			 * @param string $original    Normalized original image URL.
+			 * @param string $image_url   Raw image URL (before normalization).
+			 */
+			$this->cf_image_id = apply_filters( 'cf_images_external_image_id', '', $original, $image_url );
+
+			if ( empty( $this->cf_image_id ) ) {
+				return false;
+			}
+
+			$hash = apply_filters( 'cf_images_hash', get_site_option( 'cf-images-hash', '' ) );
+		} else {
+			// This is used with WPML integration.
+			$attachment_id = apply_filters( 'cf_images_media_post_id', $this->id );
+
+			list( $hash, $this->cf_image_id ) = Cloudflare_Images::get_hash_id_url_string( $attachment_id );
 		}
-
-		// This is used with WPML integration.
-		$attachment_id = apply_filters( 'cf_images_media_post_id', $this->id );
-
-		list( $hash, $this->cf_image_id ) = Cloudflare_Images::get_hash_id_url_string( $attachment_id );
 
 		if ( empty( $this->cf_image_id ) || ( empty( $hash ) && ! apply_filters( 'cf_images_module_enabled', false, 'custom-path' ) ) ) {
 			return false;
@@ -411,12 +426,13 @@ class Image {
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param int   $width Image width.
-	 * @param array $size  Size array.
+	 * @param int   $width  Image width.
+	 * @param array $size   Size array.
+	 * @param bool  $is_src Is this the src attribute.
 	 *
 	 * @return string
 	 */
-	private function get_crop_string( int $width, array $size ): string {
+	private function get_crop_string( int $width, array $size, bool $is_src = false ): string {
 		$crop_string = '';
 
 		if ( ! apply_filters( 'cf_images_module_enabled', false, 'auto-crop' ) ) {
@@ -425,7 +441,8 @@ class Image {
 
 		$height = $this->calculate_size( 'height', $size );
 
-		if ( 9999 !== $height && $width === $height ) {
+		// We cannot add comma symbols to srcset images.
+		if ( 9999 !== $height && $width === $height && $is_src ) {
 			$crop_string = ",h=$height,fit=crop";
 		}
 

@@ -183,7 +183,7 @@ class Media {
 							<?php esc_html_e( 'Remove from Cloudflare', 'cf-images' ); ?>
 						</a>
 						<?php if ( $deleted ) : ?>
-							<<a href="#" class="dropdown-item cf-images-restore" data-id="<?php echo esc_attr( $post_id ); ?>">
+							<a href="#" class="dropdown-item cf-images-restore" data-id="<?php echo esc_attr( $post_id ); ?>">
 								<img src="<?php echo esc_url( CF_IMAGES_DIR_URL . 'assets/images/icons/download.svg' ); ?>" alt="<?php esc_attr_e( 'Restore in media library', 'cf-images' ); ?>" />
 								<?php esc_html_e( 'Restore in media library', 'cf-images' ); ?>
 							</a>
@@ -336,20 +336,33 @@ class Media {
 		// Look for images that have been offloaded.
 		$image = new WP_Query( $args );
 
-		if ( 'upload' === $action ) {
-			$metadata = wp_get_attachment_metadata( $image->post->ID );
-			if ( false === $metadata ) {
-				update_post_meta( $image->post->ID, '_cloudflare_image_skip', true );
-			} else {
-				$this->upload_image( $metadata, $image->post->ID );
+		/**
+		 * Allow integrations to handle bulk processing for non-attachment post types.
+		 *
+		 * @since 1.10.0
+		 *
+		 * @param bool    $handled Whether the post was handled by an integration.
+		 * @param WP_Post $post    The post object being processed.
+		 * @param string  $action  The bulk action: 'upload' or 'remove'.
+		 */
+		$handled = apply_filters( 'cf_images_bulk_process_post', false, $image->post, $action );
 
-				// If there's an error with offloading, we need to mark such an image as skipped.
-				if ( is_wp_error( Core::get_error() ) ) {
+		if ( ! $handled ) {
+			if ( 'upload' === $action ) {
+				$metadata = wp_get_attachment_metadata( $image->post->ID );
+				if ( false === $metadata ) {
 					update_post_meta( $image->post->ID, '_cloudflare_image_skip', true );
+				} else {
+					$this->upload_image( $metadata, $image->post->ID );
+
+					// If there's an error with offloading, we need to mark such an image as skipped.
+					if ( is_wp_error( Core::get_error() ) ) {
+						update_post_meta( $image->post->ID, '_cloudflare_image_skip', true );
+					}
 				}
+			} elseif ( 'remove' === $action ) {
+				$this->remove_from_cloudflare( $image->post->ID );
 			}
-		} elseif ( 'remove' === $action ) {
-			$this->remove_from_cloudflare( $image->post->ID );
 		}
 
 		do_action( 'cf_images_bulk_step', $image->post->ID, $action );
@@ -384,6 +397,27 @@ class Media {
 		update_post_meta( $attachment_id, '_cloudflare_image_skip', true );
 
 		wp_send_json_success( $this->get_response_data( $attachment_id ) );
+	}
+
+	/**
+	 * Update the image on Cloudflare after editing.
+	 *
+	 * @since 1.9.6
+	 *
+	 * @param array $data          Array of updated attachment meta data.
+	 * @param int   $attachment_id Attachment post ID.
+	 *
+	 * @return array
+	 */
+	public function update_image( array $data, int $attachment_id ): array {
+		// Only process image editor updates.
+		if ( ! doing_action( 'wp_ajax_image-editor' ) ) {
+			return $data;
+		}
+
+		$this->upload_image( $data, $attachment_id, 'replace' );
+
+		return $data;
 	}
 
 	/**
@@ -555,6 +589,9 @@ class Media {
 			$attachment_id = (int) filter_input( INPUT_POST, 'data', FILTER_SANITIZE_NUMBER_INT );
 		}
 
+		// During bulk "full-remove", a per-image failure must skip the image instead of aborting the whole run.
+		$is_bulk = 'cf_images_bulk_process' === filter_input( INPUT_POST, 'action', FILTER_UNSAFE_RAW );
+
 		// This is a backward compat check to make sure we have the original offloaded before removing it.
 		$metadata = wp_get_attachment_metadata( $attachment_id );
 		$original = wp_get_original_image_path( $attachment_id );
@@ -569,10 +606,18 @@ class Media {
 			}
 
 			if ( empty( $results->result->filename ) ) {
+				if ( $is_bulk ) {
+					update_post_meta( $attachment_id, '_cloudflare_image_full_offload_skip', true );
+					return;
+				}
 				wp_send_json_error( esc_html__( 'Cannot map local image to image on Cloudflare.', 'cf-images' ) );
 			}
 
 			if ( isset( $results ) && false !== strpos( $results->result->filename, $metadata['file'] ) ) {
+				if ( $is_bulk ) {
+					update_post_meta( $attachment_id, '_cloudflare_image_full_offload_skip', true );
+					return;
+				}
 				wp_send_json_error( esc_html__( 'Cannot remove image, scaled image offloaded.', 'cf-images' ) );
 			}
 		}

@@ -16,7 +16,6 @@ namespace CF_Images\App\Integrations;
 
 use CF_Images\App\Traits;
 use Exception;
-use MyThemeShop\Helpers\Str;
 use RankMath\Helper;
 use WP_Query;
 use function pathinfo;
@@ -64,7 +63,7 @@ class Rank_Math extends Integration {
 	 * @since 1.9.3 Moved into init() from the constructor.
 	 */
 	protected function init() {
-		$this->name = esc_html__( 'Rank Math', 'cf-images' );
+		$this->name = 'Rank Math';
 		$this->slug = 'rank_math';
 
 		add_action( 'init', array( $this, 'is_image_seo_active' ) );
@@ -226,7 +225,7 @@ class Rank_Math extends Integration {
 
 		// Remove size if embedded.
 		$name = explode( '-', $name['filename'] );
-		if ( Str::contains( 'x', end( $name ) ) ) {
+		if ( $this->contains( 'x', end( $name ) ) ) {
 			array_pop( $name );
 		}
 

@@ -5,8 +5,8 @@ Tags: cdn, cloudflare images, image AI, compress, optimize
 Donate link: https://www.paypal.com/donate/?business=JRR6QPRGTZ46N&no_recurring=0&item_name=Help+support+the+development+of+the+Cloudflare+Images+plugin+for+WordPress&currency_code=AUD
 Requires at least: 5.6
 Requires PHP: 7.0
-Tested up to: 6.8
-Stable tag: 1.9.5
+Tested up to: 7.1
+Stable tag: 1.10.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,12 +46,6 @@ Found a hiccup? Yearning for a feature? Just shoot us a support request. Our com
 = Disclaimer =
 
 Cloudflare, the Cloudflare logo, and Cloudflare Workers are trademarks and/or registered trademarks of Cloudflare, Inc. in the United States and other jurisdictions.
-
-= Sponsors =
-
-Special thanks to the plugin sponsors:
-
-<a href="https://thismatters.agency">WordPress Agency this:matters</a>
 
 == Installation ==
 
@@ -101,6 +95,66 @@ If something is still not working for you, please let me know by creating a supp
 3. Quick and easy setup wizard
 
 == Changelog ==
+
+= 1.10.4 - 29.11.2026 =
+
+Fixed:
+* Fatal error with plugins that expect all arguments on the `big_image_size_threshold` filter
+* Missing URL argument on the `https_local_ssl_verify` filter
+
+= 1.10.3 - 08.06.2026 =
+
+Fixed:
+* Improve account ID and API key validation
+
+= 1.10.2 - 29.05.2026 =
+
+Fixed:
+* Security issue (CVE-2026-9860)
+* Bulk delete (full offload) stops on error
+
+= 1.10.1 - 18.03.2026 =
+
+Fixed:
+* Malformed links in image srcset
+
+= 1.10.0 - 17.03.2026 =
+
+Added:
+* Integration with Geodirectory plugin
+* Compatibility with WordPress 7.0
+
+Enhance:
+* Network settings management
+* Code quality improvements
+
+Fixed:
+* Fix HTML links on dropdowns in media library
+* Page parser not properly detecting images sizes for WebP and AVIF formats
+* PHP warning: Implicitly marking parameter $value as nullable is deprecated
+* PHP notice: Function _load_textdomain_just_in_time was called incorrectly
+* Broken srcset parsing caused by unencoded commas in Cloudflare Image URLs
+* Memory leak from setTimeout without cleanup in progress bar component
+
+= 1.9.8 - 31.12.2025 =
+
+Fixed:
+* Version conflict
+
+= 1.9.7 - 31.12.2025 =
+
+Fixed:
+* Fatal error with latest RankMath update
+
+= 1.9.6 - 11.11.2025 =
+
+Added:
+* Track image changes and update images on Cloudflare
+
+Fixed:
+* Performance issues with network installs
+* Network installs
+* Prevent unauthenticated users from changing the settings
 
 = 1.9.5 - 06.07.2025 =
 
@@ -205,50 +259,6 @@ Added:
 Fixed:
 * Page parser will now add the wp-image-* class to images that do not have it
 * Page parser not detecting images that have a custom title set in the media library
-
-= 1.7.1 - 31.12.2023 =
-
-Fixed:
-* Fatal error on plugin uninstall
-* Do not bulk offload SVG images
-* Compatibility with Gutenberg Interactivity API
-* Type error when fetching image hashes
-
-= 1.7.0 - 03.12.2023 =
-
-Added:
-* Bunny CDN integration
-* Service tools module - reset ignored images
-* Custom URLs module - control your image links
-* Track stats for images served via Cloudflare Images
-* REST API integration module
-
-Changed:
-* UI/UX improvements
-
-Fixed:
-* Notices getting injected into plugin navigation
-* Do not expose internal methods to WP CLI commands
-* WP CLI command only processing the first 10 images
-* Auto resize feature using incorrect descriptors
-* Page parser not replacing all images
-* Expand on click functionality
-
-= 1.6.0 - 12.11.2023 =
-
-Added:
-* Generate images with AI
-* Logging module
-* Images in media library can now be sorted by offload status
-* Integration with ShortPixel
-* Compatibility option to store credentials in the database
-
-Changed:
-* Increase timeout to 15 seconds when offloading images
-
-Fixed:
-* Bulk processing stops if an image triggers an error during upload
-* Settings resetting on update after using a beta version
 
 [Full changelog](https://github.com/av3nger/cf-images/blob/master/CHANGELOG.md).
 
